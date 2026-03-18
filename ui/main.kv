@@ -1,0 +1,563 @@
+#:import HoverBehavior kivymd.uix.behaviors.HoverBehavior
+#:import FadeTransition kivy.uix.screenmanager.FadeTransition
+
+<SongListItem>:
+    bg_color: (1, 1, 1, 0.05) if not self.hovering else (1, 1, 1, 0.15)
+    radius: [12, 12, 12, 12]
+    divider: None
+    
+    ImageLeftWidget:
+        source: root.thumb_url
+        radius: [8, 8, 8, 8]
+    IconRightWidget:
+        icon: "cloud-download-outline"
+        theme_text_color: "Custom"
+        text_color: 0.1, 0.8, 0.4, 1
+        on_release: app.start_download(root.video_url, root.text, root.platform)
+
+<PlaylistCard@MDCard+HoverBehavior>:
+    size_hint: None, None
+    size: "150dp", "210dp"
+    orientation: 'vertical'
+    md_bg_color: (1, 1, 1, 0.1) if not self.hovering else (1, 1, 1, 0.2)
+    line_color: (1, 1, 1, 0.1)
+    radius: [16, 16, 16, 16]
+    padding: "12dp"
+    spacing: "8dp"
+    elevation: 2
+    shadow_softness: 4
+    image_source: ""
+    card_text: ""
+    card_subtext: ""
+    search_query: "" 
+    on_release: app.open_playlist(root.search_query, root.card_text)
+
+    AsyncImage:
+        source: root.image_source
+        size_hint_y: None
+        height: "130dp"
+        radius: [12, 12, 12, 12]
+        allow_stretch: True
+        keep_ratio: False
+    
+    MDLabel:
+        text: root.card_text
+        font_style: "Subtitle1"
+        bold: True
+        theme_text_color: "Custom"
+        text_color: 1, 1, 1, 1
+        shorten: True
+        shorten_from: "right"
+    
+    MDLabel:
+        text: root.card_subtext
+        font_style: "Caption"
+        theme_text_color: "Custom"
+        text_color: 0.6, 0.6, 0.6, 1
+        shorten: True
+        shorten_from: "right"
+
+# --- THE MASTER SCREEN MANAGER ---
+ScreenManager:
+    id: root_sm
+    transition: FadeTransition(duration=0.25) # SMOOTH FADE ANIMATION!
+
+    # ----------------------------------------
+    # 1. LOGIN SCREEN
+    # ----------------------------------------
+    MDScreen:
+        name: 'login_screen'
+        md_bg_color: 0.05, 0.05, 0.05, 1 # True Deep Dark
+        
+        FitImage:
+            source: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop"
+            opacity: 0.25
+        
+        MDCard:
+            orientation: "vertical"
+            size_hint: None, None
+            size: "340dp", "420dp"
+            pos_hint: {"center_x": .5, "center_y": .5}
+            md_bg_color: 0.1, 0.1, 0.1, 0.85
+            line_color: 1, 1, 1, 0.1
+            radius: [24, 24, 24, 24]
+            padding: "24dp"
+            spacing: "20dp"
+            elevation: 4
+
+            MDLabel:
+                text: "Premium Music"
+                font_style: "H4"
+                bold: True
+                halign: "center"
+                theme_text_color: "Custom"
+                text_color: 0.1, 0.8, 0.4, 1
+                size_hint_y: None
+                height: self.texture_size[1]
+            
+            MDTextField:
+                id: login_email
+                hint_text: "Email Address"
+                icon_left: "email"
+                text_color_normal: 1, 1, 1, 1
+                mode: "rectangle"
+
+            MDTextField:
+                id: login_password
+                hint_text: "Password"
+                password: True
+                icon_left: "key-variant"
+                text_color_normal: 1, 1, 1, 1
+                mode: "rectangle"
+
+            MDRaisedButton:
+                text: "LOG IN"
+                font_style: "Button"
+                pos_hint: {"center_x": .5}
+                size_hint_x: 1
+                md_bg_color: 0.1, 0.8, 0.4, 1
+                elevation: 2
+                on_release: app.do_login(login_email.text, login_password.text)
+
+            MDTextButton:
+                text: "Forgot Password?"
+                pos_hint: {"center_x": .5}
+                theme_text_color: "Custom"
+                text_color: 0.6, 0.6, 0.6, 1
+                on_release: root_sm.current = 'forgot_screen'
+
+            MDTextButton:
+                text: "Don't have an account? Sign Up"
+                pos_hint: {"center_x": .5}
+                theme_text_color: "Custom"
+                text_color: 1, 1, 1, 1
+                on_release: root_sm.current = 'signup_screen'
+
+    # ----------------------------------------
+    # 2. SIGN UP SCREEN
+    # ----------------------------------------
+    MDScreen:
+        name: 'signup_screen'
+        md_bg_color: 0.05, 0.05, 0.05, 1
+        
+        FitImage:
+            source: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop"
+            opacity: 0.25
+        
+        MDCard:
+            orientation: "vertical"
+            size_hint: None, None
+            size: "340dp", "480dp"
+            pos_hint: {"center_x": .5, "center_y": .5}
+            md_bg_color: 0.1, 0.1, 0.1, 0.85
+            line_color: 1, 1, 1, 0.1
+            radius: [24, 24, 24, 24]
+            padding: "24dp"
+            spacing: "15dp"
+            elevation: 4
+
+            MDLabel:
+                text: "Create Account"
+                font_style: "H4"
+                bold: True
+                halign: "center"
+                theme_text_color: "Custom"
+                text_color: 0.1, 0.8, 0.4, 1
+                size_hint_y: None
+                height: self.texture_size[1]
+            
+            MDTextField:
+                id: signup_email
+                hint_text: "Email Address"
+                icon_left: "email"
+                text_color_normal: 1, 1, 1, 1
+                mode: "rectangle"
+
+            MDTextField:
+                id: signup_password
+                hint_text: "Password"
+                password: True
+                icon_left: "key-variant"
+                text_color_normal: 1, 1, 1, 1
+                mode: "rectangle"
+
+            MDTextField:
+                id: signup_confirm
+                hint_text: "Confirm Password"
+                password: True
+                icon_left: "key-variant"
+                text_color_normal: 1, 1, 1, 1
+                mode: "rectangle"
+
+            MDRaisedButton:
+                text: "SIGN UP"
+                pos_hint: {"center_x": .5}
+                size_hint_x: 1
+                md_bg_color: 0.1, 0.8, 0.4, 1
+                elevation: 2
+                on_release: app.do_signup(signup_email.text, signup_password.text, signup_confirm.text)
+
+            MDTextButton:
+                text: "Already have an account? Log In"
+                pos_hint: {"center_x": .5}
+                theme_text_color: "Custom"
+                text_color: 1, 1, 1, 1
+                on_release: root_sm.current = 'login_screen'
+
+    # ----------------------------------------
+    # 3. FORGOT PASSWORD SCREEN
+    # ----------------------------------------
+    MDScreen:
+        name: 'forgot_screen'
+        md_bg_color: 0.05, 0.05, 0.05, 1
+        
+        FitImage:
+            source: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop"
+            opacity: 0.25
+        
+        MDCard:
+            orientation: "vertical"
+            size_hint: None, None
+            size: "340dp", "380dp"
+            pos_hint: {"center_x": .5, "center_y": .5}
+            md_bg_color: 0.1, 0.1, 0.1, 0.85
+            line_color: 1, 1, 1, 0.1
+            radius: [24, 24, 24, 24]
+            padding: "24dp"
+            spacing: "20dp"
+            elevation: 4
+
+            MDLabel:
+                text: "Reset Password"
+                font_style: "H4"
+                bold: True
+                halign: "center"
+                theme_text_color: "Custom"
+                text_color: 0.1, 0.8, 0.4, 1
+                size_hint_y: None
+                height: self.texture_size[1]
+            
+            MDTextField:
+                id: forgot_email
+                hint_text: "Registered Email"
+                icon_left: "email"
+                text_color_normal: 1, 1, 1, 1
+                mode: "rectangle"
+
+            MDTextField:
+                id: forgot_new_password
+                hint_text: "New Password"
+                password: True
+                icon_left: "key-variant"
+                text_color_normal: 1, 1, 1, 1
+                mode: "rectangle"
+
+            MDRaisedButton:
+                text: "RESET PASSWORD"
+                pos_hint: {"center_x": .5}
+                size_hint_x: 1
+                md_bg_color: 0.1, 0.8, 0.4, 1
+                on_release: app.do_reset_password(forgot_email.text, forgot_new_password.text)
+
+            MDTextButton:
+                text: "Back to Login"
+                pos_hint: {"center_x": .5}
+                theme_text_color: "Custom"
+                text_color: 1, 1, 1, 1
+                on_release: root_sm.current = 'login_screen'
+
+    # ----------------------------------------
+    # 4. MAIN MUSIC APP SCREEN
+    # ----------------------------------------
+    MDScreen:
+        name: 'main_app_screen'
+        md_bg_color: 0.05, 0.05, 0.05, 1
+        
+        FitImage:
+            source: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop"
+            opacity: 0.35
+
+        MDBoxLayout:
+            orientation: 'vertical'
+
+            MDBoxLayout:
+                orientation: 'horizontal'
+
+                # --- LEFT SIDEBAR (Glass) ---
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    size_hint_x: None
+                    width: "80dp"
+                    md_bg_color: 0, 0, 0, 0.7
+                    padding: "10dp", "40dp", "10dp", "10dp"
+                    spacing: "35dp"
+
+                    MDIconButton:
+                        icon: "home"
+                        theme_text_color: "Custom"
+                        text_color: 1, 1, 1, 1
+                        icon_size: "28sp"
+                        on_release: app_sm.current = 'home_screen'
+                    MDIconButton:
+                        icon: "magnify"
+                        theme_text_color: "Custom"
+                        text_color: 0.6, 0.6, 0.6, 1
+                        icon_size: "28sp"
+                        on_release: app_sm.current = 'search_screen'
+                    MDIconButton:
+                        icon: "bookshelf"
+                        theme_text_color: "Custom"
+                        text_color: 0.6, 0.6, 0.6, 1
+                        icon_size: "28sp"
+                        on_release: app.load_library(); app_sm.current = 'library_screen'
+                    MDIconButton:
+                        icon: "heart"
+                        theme_text_color: "Custom"
+                        text_color: 0.6, 0.6, 0.6, 1
+                        icon_size: "28sp"
+                        on_release: app.load_favorites_ui(); app_sm.current = 'favorites_screen'
+                    
+                    Widget: 
+                    
+                    MDIconButton:
+                        icon: "logout"
+                        theme_text_color: "Custom"
+                        text_color: 0.9, 0.3, 0.3, 1
+                        icon_size: "28sp"
+                        on_release: app.logout()
+
+                # --- MAIN CONTENT AREA ---
+                ScreenManager:
+                    id: app_sm
+                    transition: FadeTransition(duration=0.2) # SMOOTH TABS
+
+                    MDScreen:
+                        name: 'home_screen'
+                        ScrollView:
+                            MDBoxLayout:
+                                orientation: 'vertical'
+                                adaptive_height: True
+                                padding: "30dp", "50dp", "30dp", "30dp"
+                                spacing: "30dp"
+
+                                MDLabel:
+                                    text: "Good Morning"
+                                    font_style: "H3"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: 1, 1, 1, 1
+                                    size_hint_y: None
+                                    height: self.texture_size[1]
+
+                                MDLabel:
+                                    text: "Made for You"
+                                    font_style: "H5"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: 0.8, 0.8, 0.8, 1
+                                    size_hint_y: None
+                                    height: self.texture_size[1]
+
+                                MDScrollView:
+                                    do_scroll_x: True
+                                    do_scroll_y: False
+                                    size_hint_y: None
+                                    height: "220dp"
+                                    MDBoxLayout:
+                                        orientation: 'horizontal'
+                                        adaptive_width: True
+                                        spacing: "20dp"
+
+                                        PlaylistCard:
+                                            image_source: "https://dummyimage.com/200x200/8a2be2/ffffff.png&text=Discover"
+                                            card_text: "Discover Weekly"
+                                            card_subtext: "Hidden gems"
+                                            search_query: "Trending Indie hits"
+                                        PlaylistCard:
+                                            image_source: "https://dummyimage.com/200x200/ff4500/ffffff.png&text=Mix+1"
+                                            card_text: "Daily Mix 1"
+                                            card_subtext: "Thaman S, Anirudh..."
+                                            search_query: "Anirudh Ravichander hits"
+                                        PlaylistCard:
+                                            image_source: "https://dummyimage.com/200x200/1e90ff/ffffff.png&text=Mix+2"
+                                            card_text: "Daily Mix 2"
+                                            card_subtext: "Top trending Telugu"
+                                            search_query: "Latest Telugu hit songs"
+
+                    MDScreen:
+                        name: 'search_screen'
+                        MDBoxLayout:
+                            orientation: 'vertical'
+                            padding: "30dp", "40dp", "30dp", "20dp"
+                            spacing: "20dp"
+
+                            MDLabel:
+                                id: search_header
+                                text: "Search"
+                                font_style: "H3"
+                                bold: True
+                                theme_text_color: "Custom"
+                                text_color: 1, 1, 1, 1
+                                size_hint_y: None
+                                height: self.texture_size[1]
+
+                            MDCard:
+                                size_hint_y: None
+                                height: "60dp"
+                                elevation: 1
+                                radius: [30, 30, 30, 30]
+                                md_bg_color: 0.2, 0.2, 0.2, 0.8
+                                line_color: 1, 1, 1, 0.1
+                                padding: "20dp", "10dp", "20dp", "10dp"
+
+                                MDIconButton:
+                                    icon: "magnify"
+                                    theme_text_color: "Custom"
+                                    text_color: 1, 1, 1, 1
+                                    pos_hint: {"center_y": .5}
+                                    on_release: app.do_search()
+
+                                MDTextField:
+                                    id: search_input
+                                    hint_text: "What do you want to listen to?"
+                                    text_color_normal: 1, 1, 1, 1
+                                    hint_text_color_normal: 0.6, 0.6, 0.6, 1
+                                    mode: "fill"
+                                    fill_color: 0,0,0,0
+                                    active_line_color: 0,0,0,0
+                                    normal_line_color: 0,0,0,0
+                                    font_size: "18sp"
+                                    on_text_validate: app.do_search()
+
+                            ScrollView:
+                                MDList:
+                                    id: search_results_list
+                                    spacing: "8dp"
+
+                    MDScreen:
+                        name: 'library_screen'
+                        MDBoxLayout:
+                            orientation: 'vertical'
+                            padding: "30dp"
+                            MDLabel:
+                                text: "Offline Library"
+                                font_style: "H3"
+                                bold: True
+                                theme_text_color: "Custom"
+                                text_color: 1, 1, 1, 1
+                                size_hint_y: None
+                                height: "80dp"
+                            ScrollView:
+                                MDList:
+                                    id: library_list
+                                    spacing: "8dp"
+
+                    MDScreen:
+                        name: 'favorites_screen'
+                        MDBoxLayout:
+                            orientation: 'vertical'
+                            padding: "30dp"
+                            MDLabel:
+                                text: "Liked Songs"
+                                font_style: "H3"
+                                theme_text_color: "Custom"
+                                text_color: 0.1, 0.8, 0.4, 1
+                                bold: True
+                                size_hint_y: None
+                                height: "80dp"
+                            ScrollView:
+                                MDList:
+                                    id: favorites_list
+                                    spacing: "8dp"
+
+            # --- BOTTOM PERSISTENT PLAYER ---
+            MDCard:
+                orientation: 'horizontal'
+                size_hint_y: None
+                height: "100dp"
+                md_bg_color: 0.05, 0.05, 0.05, 0.95
+                line_color: 1, 1, 1, 0.05
+                radius: [24, 24, 0, 0]
+                padding: "20dp", "10dp", "20dp", "10dp"
+                spacing: "20dp"
+                elevation: 4
+
+                MDBoxLayout:
+                    orientation: 'horizontal'
+                    size_hint_x: 0.3
+                    spacing: "15dp"
+                    
+                    AsyncImage:
+                        id: player_album_art
+                        source: "https://dummyimage.com/80x80/1db954/121212.png&text=Music"
+                        size_hint: None, None
+                        size: "70dp", "70dp"
+                        radius: [12, 12, 12, 12]
+                        pos_hint: {"center_y": .5}
+
+                    MDBoxLayout:
+                        orientation: 'vertical'
+                        pos_hint: {"center_y": .5}
+                        adaptive_height: True
+                        
+                        MDLabel:
+                            id: current_song_label
+                            text: "Not Playing"
+                            font_style: "Subtitle1"
+                            theme_text_color: "Custom"
+                            text_color: 1, 1, 1, 1
+                            bold: True
+                            shorten: True
+                            shorten_from: "right"
+                        
+                        MDLabel:
+                            id: current_artist_label
+                            text: "Select a track"
+                            font_style: "Caption"
+                            theme_text_color: "Custom"
+                            text_color: 0.6, 0.6, 0.6, 1
+                            shorten: True
+                            shorten_from: "right"
+
+                    MDIconButton:
+                        id: favorite_btn
+                        icon: "heart-outline"
+                        pos_hint: {"center_y": .5}
+                        theme_text_color: "Custom"
+                        text_color: 1, 1, 1, 1
+                        on_release: app.toggle_favorite()
+
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    size_hint_x: 0.4
+                    
+                    MDBoxLayout:
+                        orientation: 'horizontal'
+                        adaptive_height: True
+                        pos_hint: {"center_x": .5}
+                        spacing: "25dp"
+
+                        MDIconButton:
+                            icon: "skip-previous"
+                            icon_size: "28sp"
+                            theme_text_color: "Custom"
+                            text_color: 0.8, 0.8, 0.8, 1
+
+                        MDIconButton:
+                            id: play_pause_btn
+                            icon: "play-circle"
+                            icon_size: "48sp"
+                            theme_text_color: "Custom"
+                            text_color: 1, 1, 1, 1
+                            on_release: app.toggle_playback()
+
+                        MDIconButton:
+                            icon: "stop"
+                            icon_size: "28sp"
+                            theme_text_color: "Custom"
+                            text_color: 0.8, 0.8, 0.8, 1
+                            on_release: app.stop_playback()
+
+                MDBoxLayout:
+                    size_hint_x: 0.3
+                    Widget:
